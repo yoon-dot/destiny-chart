@@ -1,0 +1,1056 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>인생 운세 분석 리포트</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Noto+Sans+KR:wght@300;400;500;700&family=Cinzel:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root {
+  --bg: #060912;
+  --bg2: #0d1221;
+  --gold: #C8A96E;
+  --gold-light: #E8C98E;
+  --gold-dim: #8a7048;
+  --rose: #E07070;
+  --teal: #6ECFC8;
+  --pearl: #f0e8d8;
+  --dim: #8899bb;
+  --border: rgba(200,169,110,0.18);
+  --card: rgba(255,255,255,0.03);
+  --card-hover: rgba(200,169,110,0.06);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'Noto Sans KR', sans-serif;
+  background: var(--bg);
+  color: var(--pearl);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+canvas#stars {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.5;
+}
+
+.wrap {
+  position: relative;
+  z-index: 1;
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 0 20px 60px;
+}
+
+/* ── HEADER ── */
+header {
+  text-align: center;
+  padding: 52px 0 36px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 40px;
+}
+
+.eyebrow {
+  font-family: 'Cinzel', serif;
+  font-size: 10px;
+  letter-spacing: 4px;
+  color: var(--gold-dim);
+  text-transform: uppercase;
+  margin-bottom: 16px;
+}
+
+header h1 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(28px, 5vw, 42px);
+  font-weight: 300;
+  color: var(--gold-light);
+  letter-spacing: 2px;
+  margin-bottom: 10px;
+}
+
+.birth-info {
+  font-size: 12px;
+  color: var(--dim);
+  letter-spacing: 2px;
+  margin-bottom: 28px;
+}
+
+.pillars {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 28px;
+}
+
+.pillar {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px 20px;
+  text-align: center;
+  min-width: 80px;
+}
+
+.pillar .label {
+  font-size: 10px;
+  color: var(--gold-dim);
+  letter-spacing: 1px;
+  margin-bottom: 6px;
+}
+
+.pillar .han {
+  font-size: 22px;
+  color: var(--gold-light);
+  font-weight: 300;
+  line-height: 1;
+  margin-bottom: 4px;
+}
+
+.pillar .sub {
+  font-size: 10px;
+  color: var(--dim);
+}
+
+.three-systems {
+  display: flex;
+  justify-content: center;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+.sys-tag {
+  font-size: 11px;
+  color: var(--dim);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 5px 14px;
+}
+
+.sys-tag span {
+  color: var(--teal);
+}
+
+/* ── SECTION ── */
+section {
+  margin-bottom: 48px;
+}
+
+.sec-header {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.sec-num {
+  font-family: 'Cinzel', serif;
+  font-size: 10px;
+  color: var(--gold-dim);
+  letter-spacing: 2px;
+}
+
+.sec-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 22px;
+  font-weight: 400;
+  color: var(--gold-light);
+  letter-spacing: 1px;
+}
+
+.sec-line {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(to right, var(--border), transparent);
+}
+
+/* ── TOP 5 PEAKS ── */
+.peaks-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.peak-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px 24px;
+  display: grid;
+  grid-template-columns: 48px 1fr auto;
+  gap: 16px;
+  align-items: start;
+  transition: background 0.3s, border-color 0.3s;
+  cursor: default;
+}
+
+.peak-card:hover {
+  background: var(--card-hover);
+  border-color: rgba(200,169,110,0.35);
+}
+
+.peak-card.top1 {
+  border-color: rgba(200,169,110,0.5);
+  background: rgba(200,169,110,0.04);
+}
+
+.peak-rank {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 36px;
+  color: var(--gold-dim);
+  font-weight: 300;
+  line-height: 1;
+  text-align: center;
+}
+
+.peak-card.top1 .peak-rank {
+  color: var(--gold);
+}
+
+.peak-body h3 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 18px;
+  font-weight: 400;
+  color: var(--pearl);
+  margin-bottom: 3px;
+}
+
+.peak-period {
+  font-size: 11px;
+  color: var(--gold-dim);
+  letter-spacing: 1px;
+  margin-bottom: 8px;
+}
+
+.peak-desc {
+  font-size: 12px;
+  color: var(--dim);
+  line-height: 1.7;
+  margin-bottom: 10px;
+}
+
+.peak-cats {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.cat-badge {
+  font-size: 10px;
+  padding: 3px 10px;
+  border-radius: 12px;
+  border: 1px solid;
+}
+
+.cat-badge.money { border-color: rgba(200,169,110,0.4); color: var(--gold); }
+.cat-badge.career { border-color: rgba(110,207,200,0.4); color: var(--teal); }
+.cat-badge.love { border-color: rgba(224,112,112,0.4); color: var(--rose); }
+
+.peak-scores {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 130px;
+}
+
+.score-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.score-label {
+  font-size: 10px;
+  color: var(--dim);
+  white-space: nowrap;
+}
+
+.score-bar-wrap {
+  flex: 1;
+  height: 3px;
+  background: rgba(255,255,255,0.07);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.score-bar {
+  height: 100%;
+  border-radius: 2px;
+  transition: width 1s ease;
+}
+
+.bar-saju { background: var(--rose); }
+.bar-astro { background: var(--teal); }
+.bar-ziwei { background: var(--gold); }
+
+.score-val {
+  font-size: 11px;
+  font-family: 'Cinzel', serif;
+  width: 28px;
+  text-align: right;
+}
+
+/* ── CHARTS ── */
+.chart-box {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 28px 24px 20px;
+}
+
+.chart-box canvas {
+  max-height: 300px;
+}
+
+.chart-note {
+  font-size: 11px;
+  color: var(--dim);
+  text-align: center;
+  margin-top: 12px;
+  letter-spacing: 0.5px;
+}
+
+/* ── SEASONAL MATRIX ── */
+.seasonal-wrap {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+}
+
+.strategy-labels {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.strategy-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 14px 12px;
+  text-align: center;
+}
+
+.strategy-season {
+  font-family: 'Cinzel', serif;
+  font-size: 11px;
+  letter-spacing: 1px;
+  margin-bottom: 4px;
+}
+
+.s-spring { color: #6fcf97; }
+.s-summer { color: #f2a354; }
+.s-fall { color: var(--gold); }
+.s-winter { color: var(--teal); }
+
+.strategy-age {
+  font-size: 10px;
+  color: var(--dim);
+  margin-bottom: 8px;
+}
+
+.strategy-point {
+  font-size: 11px;
+  color: var(--pearl);
+  line-height: 1.5;
+}
+
+.strategy-action {
+  display: inline-block;
+  margin-top: 6px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  padding: 3px 10px;
+  border-radius: 10px;
+}
+
+.action-attack { background: rgba(200,169,110,0.15); color: var(--gold); border: 1px solid rgba(200,169,110,0.3); }
+.action-hold { background: rgba(110,207,200,0.1); color: var(--teal); border: 1px solid rgba(110,207,200,0.2); }
+.action-plant { background: rgba(111,207,151,0.1); color: #6fcf97; border: 1px solid rgba(111,207,151,0.2); }
+.action-harvest { background: rgba(200,169,110,0.2); color: var(--gold-light); border: 1px solid rgba(200,169,110,0.4); }
+
+/* ── STRENGTHS & TIPS ── */
+.two-col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+@media (max-width: 600px) {
+  .two-col { grid-template-columns: 1fr; }
+  .peak-card { grid-template-columns: 40px 1fr; }
+  .peak-scores { display: none; }
+  .strategy-labels { grid-template-columns: 1fr 1fr; }
+}
+
+.trait-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px;
+}
+
+.trait-card h4 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 16px;
+  font-weight: 500;
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.dot-gold { background: var(--gold); }
+.dot-dim { background: var(--rose); }
+
+.trait-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.trait-list li {
+  font-size: 12px;
+  color: var(--dim);
+  line-height: 1.6;
+  padding-left: 14px;
+  position: relative;
+}
+
+.trait-list li::before {
+  content: '—';
+  position: absolute;
+  left: 0;
+  color: var(--gold-dim);
+}
+
+.tip-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+@media (max-width: 600px) {
+  .tip-grid { grid-template-columns: 1fr; }
+}
+
+.tip-item {
+  background: rgba(200,169,110,0.04);
+  border: 1px solid rgba(200,169,110,0.15);
+  border-radius: 8px;
+  padding: 14px;
+}
+
+.tip-icon {
+  font-size: 18px;
+  margin-bottom: 6px;
+}
+
+.tip-label {
+  font-size: 10px;
+  color: var(--gold-dim);
+  letter-spacing: 1px;
+  margin-bottom: 4px;
+}
+
+.tip-text {
+  font-size: 12px;
+  color: var(--pearl);
+  line-height: 1.6;
+}
+
+.disclaimer {
+  text-align: center;
+  font-size: 10px;
+  color: rgba(136,153,187,0.5);
+  border-top: 1px solid var(--border);
+  padding-top: 24px;
+  margin-top: 40px;
+  line-height: 1.8;
+}
+
+/* fade-in animation */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.peak-card, .trait-card, .tip-item, .strategy-card, .chart-box {
+  animation: fadeUp 0.6s ease both;
+}
+
+.peak-card:nth-child(1) { animation-delay: 0.05s; }
+.peak-card:nth-child(2) { animation-delay: 0.10s; }
+.peak-card:nth-child(3) { animation-delay: 0.15s; }
+.peak-card:nth-child(4) { animation-delay: 0.20s; }
+.peak-card:nth-child(5) { animation-delay: 0.25s; }
+
+/* golden glow on top1 */
+.peak-card.top1 {
+  box-shadow: 0 0 30px rgba(200,169,110,0.07);
+}
+
+.crown {
+  font-size: 14px;
+  vertical-align: middle;
+  margin-left: 4px;
+}
+</style>
+</head>
+<body>
+<canvas id="stars"></canvas>
+
+<div class="wrap">
+  <!-- HEADER -->
+  <header>
+    <div class="eyebrow">Personal Destiny Chart · 운명 분석 리포트</div>
+    <h1>丁酉 命主의 인생 전략도</h1>
+    <div class="birth-info">1990 · 03 · 21 · 오전 10:30 · 서울</div>
+
+    <div class="pillars">
+      <div class="pillar">
+        <div class="label">연주</div>
+        <div class="han">庚午</div>
+        <div class="sub">Metal Horse</div>
+      </div>
+      <div class="pillar">
+        <div class="label">월주</div>
+        <div class="han">己卯</div>
+        <div class="sub">Earth Rabbit</div>
+      </div>
+      <div class="pillar" style="border-color:rgba(200,169,110,0.45);background:rgba(200,169,110,0.06)">
+        <div class="label">일주 (일간)</div>
+        <div class="han" style="color:var(--gold-light)">丁酉</div>
+        <div class="sub">Fire Rooster</div>
+      </div>
+      <div class="pillar">
+        <div class="label">시주</div>
+        <div class="han">乙巳</div>
+        <div class="sub">Wood Snake</div>
+      </div>
+    </div>
+
+    <div class="three-systems">
+      <div class="sys-tag">사주 대운 <span>乙亥 진입 중</span></div>
+      <div class="sys-tag">점성술 <span>0° 양자리 ☀ · 게자리 ↑</span></div>
+      <div class="sys-tag">자미두수 <span>命宮 巳 · 자미성 夫妻宮</span></div>
+    </div>
+  </header>
+
+  <!-- TOP 5 -->
+  <section>
+    <div class="sec-header">
+      <span class="sec-num">01</span>
+      <span class="sec-title">인생 정점기 TOP 5</span>
+      <div class="sec-line"></div>
+    </div>
+    <div class="peaks-list">
+
+      <!-- 1위 -->
+      <div class="peak-card top1">
+        <div class="peak-rank">1</div>
+        <div class="peak-body">
+          <h3>관록궁 대한 × 甲戌 대운 <span class="crown">👑</span></h3>
+          <div class="peak-period">2034 – 2040 · 만 44~50세</div>
+          <div class="peak-desc">
+            자미두수 <b style="color:var(--teal)">官祿宮(커리어궁) 대한</b>이 甲戌 대운(甲=正印, 정식 인정)과 정확히 교차하는 생애 최고 직업 정점기. 세 시스템이 동시에 상승하는 유일한 구간. 사회적 지위 확립, 재정 확장, 경력 수확의 황금기.
+          </div>
+          <div class="peak-cats">
+            <span class="cat-badge money">금전 ★★★★★</span>
+            <span class="cat-badge career">커리어 ★★★★★</span>
+          </div>
+        </div>
+        <div class="peak-scores">
+          <div class="score-row">
+            <span class="score-label">사주</span>
+            <div class="score-bar-wrap"><div class="score-bar bar-saju" style="width:88%"></div></div>
+            <span class="score-val" style="color:var(--rose)">88</span>
+          </div>
+          <div class="score-row">
+            <span class="score-label">점성술</span>
+            <div class="score-bar-wrap"><div class="score-bar bar-astro" style="width:80%"></div></div>
+            <span class="score-val" style="color:var(--teal)">80</span>
+          </div>
+          <div class="score-row">
+            <span class="score-label">자미두수</span>
+            <div class="score-bar-wrap"><div class="score-bar bar-ziwei" style="width:94%"></div></div>
+            <span class="score-val" style="color:var(--gold)">94</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2위 -->
+      <div class="peak-card">
+        <div class="peak-rank">2</div>
+        <div class="peak-body">
+          <h3>乙亥 대운 개막 × 목성 게자리 회귀</h3>
+          <div class="peak-period">2025 – 2030 · 만 35~40세</div>
+          <div class="peak-desc">
+            사주 <b style="color:var(--rose)">乙亥 대운</b>(乙=偏印 자원, 亥=偏官 커리어 압박) 시작과 <b style="color:var(--teal)">2026 목성 게자리 회귀</b>가 겹치는 도약 구간. 직전 10년의 노력이 가시적 성과로 전환되는 시기. 커리어 방향 재설정과 자산 기반 마련의 골든 타임.
+          </div>
+          <div class="peak-cats">
+            <span class="cat-badge career">커리어 ★★★★☆</span>
+            <span class="cat-badge money">금전 ★★★★☆</span>
+          </div>
+        </div>
+        <div class="peak-scores">
+          <div class="score-row">
+            <span class="score-label">사주</span>
+            <div class="score-bar-wrap"><div class="score-bar bar-saju" style="width:82%"></div></div>
+            <span class="score-val" style="color:var(--rose)">82</span>
+          </div>
+          <div class="score-row">
+            <span class="score-label">점성술</span>
+            <div class="score-bar-wrap"><div class="score-bar bar-astro" style="width:86%"></div></div>
+            <span class="score-val" style="color:var(--teal)">86</span>
+          </div>
+          <div class="score-row">
+            <span class="score-label">자미두수</span>
+            <div class="score-bar-wrap"><div class="score-bar bar-ziwei" style="width:76%"></div></div>
+            <span class="score-val" style="color:var(--gold)">76</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3위 -->
+      <div class="peak-card">
+        <div class="peak-rank">3</div>
+        <div class="peak-body">
+          <h3>癸酉 대운 재물 전성기</h3>
+          <div class="peak-period">2045 – 2052 · 만 55~62세</div>
+          <div class="peak-desc">
+            癸酉 대운의 핵심은 <b style="color:var(--gold)">酉×酉 정재(正財) 중복</b>. 일지 酉와 대운 酉가 만나 재물 에너지가 배가되는 구간. 커리어 정점기에 쌓은 자산이 복리로 불어나는 시기. 단, 癸(七殺)의 심리적 압박에 유의.
+          </div>
+          <div class="peak-cats">
+            <span class="cat-badge money">금전 ★★★★★</span>
+          </div>
+        </div>
+        <div class="peak-scores">
+          <div class="score-row">
+            <span class="score-label">사주</span>
+            <div class="score-bar-wrap"><div class="score-bar bar-saju" style="width:87%"></div></div>
+            <span class="score-val" style="color:var(--rose)">87</span>
+          </div>
+          <div class="score-row">
+            <span class="score-label">점성술</span>
+            <div class="score-bar-wrap"><div class="score-bar bar-astro" style="width:74%"></div></div>
+            <span class="score-val" style="color:var(--teal)">74</span>
+          </div>
+          <div class="score-row">
+            <span class="score-label">자미두수</span>
+            <div class="score-bar-wrap"><div class="score-bar bar-ziwei" style="width:70%"></div></div>
+            <span class="score-val" style="color:var(--gold)">70</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4위 -->
+      <div class="peak-card">
+        <div class="peak-rank">4</div>
+        <div class="peak-body">
+          <h3>2026 목성 회귀 단일 최강 연도</h3>
+          <div class="peak-period">2026 – 2027 · 만 36~37세</div>
+          <div class="peak-desc">
+            출생 시 목성이 게자리에 위치, 36년마다 오는 <b style="color:var(--teal)">목성 회귀(Jupiter Return)</b>가 2026년 발생. 점성술 단독 최강 연도. 확장·기회·행운의 에너지가 집중. 이 창문은 12~13개월에 불과하므로 구체적 행동이 필수.
+          </div>
+          <div class="peak-cats">
+            <span class="cat-badge career">커리어 ★★★★★</span>
+            <span class="cat-badge love">연애 ★★★★☆</span>
+          </div>
+        </div>
+        <div class="peak-scores">
+          <div class="score-row">
+            <span class="score-label">사주</span>
+            <div class="score-bar-wrap"><div class="score-bar bar-saju" style="width:78%"></div></div>
+            <span class="score-val" style="color:var(--rose)">78</span>
+          </div>
+          <div class="score-row">
+            <span class="score-label">점성술</span>
+            <div class="score-bar-wrap"><div class="score-bar bar-astro" style="width:92%"></div></div>
+            <span class="score-val" style="color:var(--teal)">92</span>
+          </div>
+          <div class="score-row">
+            <span class="score-label">자미두수</span>
+            <div class="score-bar-wrap"><div class="score-bar bar-ziwei" style="width:72%"></div></div>
+            <span class="score-val" style="color:var(--gold)">72</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5위 -->
+      <div class="peak-card">
+        <div class="peak-rank">5</div>
+        <div class="peak-body">
+          <h3>관록궁 대한 후반 안착기</h3>
+          <div class="peak-period">2040 – 2045 · 만 50~55세</div>
+          <div class="peak-desc">
+            자미두수 官祿宮 대한의 후반부로, 커리어가 고점에서 안정 궤도에 진입하는 시기. 甲戌 대운(45-55)과 동행하며 전문성과 브랜드 자산이 극대화됨. 커리어 수확을 재물로 전환하는 전략적 전환점.
+          </div>
+          <div class="peak-cats">
+            <span class="cat-badge career">커리어 ★★★★☆</span>
+            <span class="cat-badge money">금전 ★★★★☆</span>
+          </div>
+        </div>
+        <div class="peak-scores">
+          <div class="score-row">
+            <span class="score-label">사주</span>
+            <div class="score-bar-wrap"><div class="score-bar bar-saju" style="width:80%"></div></div>
+            <span class="score-val" style="color:var(--rose)">80</span>
+          </div>
+          <div class="score-row">
+            <span class="score-label">점성술</span>
+            <div class="score-bar-wrap"><div class="score-bar bar-astro" style="width:75%"></div></div>
+            <span class="score-val" style="color:var(--teal)">75</span>
+          </div>
+          <div class="score-row">
+            <span class="score-label">자미두수</span>
+            <div class="score-bar-wrap"><div class="score-bar bar-ziwei" style="width:85%"></div></div>
+            <span class="score-val" style="color:var(--gold)">85</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- DECADE CHART -->
+  <section>
+    <div class="sec-header">
+      <span class="sec-num">02</span>
+      <span class="sec-title">10년 단위 운세 도표</span>
+      <div class="sec-line"></div>
+    </div>
+    <div class="chart-box">
+      <canvas id="decadeChart"></canvas>
+      <div class="chart-note">금전 · 커리어 · 연애 영역별 종합 점수 (100점 만점 / 삼 시스템 교차 분석)</div>
+    </div>
+  </section>
+
+  <!-- SEASONAL MATRIX -->
+  <section>
+    <div class="sec-header">
+      <span class="sec-num">03</span>
+      <span class="sec-title">봄·여름·가을·겨울 위기-기회 매트릭스</span>
+      <div class="sec-line"></div>
+    </div>
+    <div class="seasonal-wrap">
+      <div class="chart-box">
+        <canvas id="seasonChart"></canvas>
+        <div class="chart-note">Y축: 위기(-) / 기회(+) · 언제 공격하고 언제 버텨야 하는가</div>
+      </div>
+      <div class="strategy-labels">
+        <div class="strategy-card">
+          <div class="strategy-season s-spring">🌱 봄 Q1</div>
+          <div class="strategy-age">20대 (2010-19)</div>
+          <div class="strategy-point">방향 탐색과 역량 축적. 눈에 보이는 성과보다 루트 설계에 집중.</div>
+          <span class="strategy-action action-plant">씨앗 심기</span>
+        </div>
+        <div class="strategy-card">
+          <div class="strategy-season s-summer">☀️ 여름 Q2</div>
+          <div class="strategy-age">30-40초 (2020-33)</div>
+          <div class="strategy-point">乙亥 대운 + 목성 회귀. 커리어와 자산 동시 공격. 기회가 왔을 때 과감하게.</div>
+          <span class="strategy-action action-attack">공격 실행</span>
+        </div>
+        <div class="strategy-card">
+          <div class="strategy-season s-fall">🍂 가을 Q3</div>
+          <div class="strategy-age">44-57세 (2034-47)</div>
+          <div class="strategy-point">官祿宮 대한. 지위·수입·명성이 동시에 수확되는 황금기. 에너지 관리 필수.</div>
+          <span class="strategy-action action-harvest">수확 극대화</span>
+        </div>
+        <div class="strategy-card">
+          <div class="strategy-season s-winter">❄️ 겨울 Q4</div>
+          <div class="strategy-age">58-70세 (2048-60)</div>
+          <div class="strategy-point">癸酉 재물 후반. 확장 대신 보존. 레거시·자산 이전 전략으로 전환.</div>
+          <span class="strategy-action action-hold">리스크 절감</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STRENGTHS & IMPROVEMENTS -->
+  <section>
+    <div class="sec-header">
+      <span class="sec-num">04</span>
+      <span class="sec-title">차트에서 보이는 나만의 강점 & 개선점</span>
+      <div class="sec-line"></div>
+    </div>
+    <div class="two-col">
+      <div class="trait-card">
+        <h4><span class="dot dot-gold"></span> 타고난 강점</h4>
+        <ul class="trait-list">
+          <li><b style="color:var(--gold)">丁火 일주의 직관력</b> — 촛불처럼 어두운 것을 먼저 보는 감각. 트렌드 포착력과 감성적 설득력이 탁월.</li>
+          <li><b style="color:var(--gold)">일지 酉(正財)</b> — 재물이 일지(나 자신)에 앉아 있어 돈을 끌어당기는 체질. 금융 감각이 본능적.</li>
+          <li><b style="color:var(--teal)">0° 양자리 태양(에리스 포인트)</b> — 사회적 가시성이 높고 시대를 앞서가는 에너지. 퍼스트무버 기질.</li>
+          <li><b style="color:var(--teal)">목성 게자리(추정 1하우스 근접)</b> — 타고난 성장운. 직관적 확장력과 주변을 돌보는 리더십.</li>
+          <li><b style="color:var(--rose)">자미성 夫妻宮</b> — 파트너십에서 운이 열림. 뛰어난 파트너를 통한 상승 루트가 존재.</li>
+        </ul>
+      </div>
+      <div class="trait-card">
+        <h4><span class="dot dot-dim"></span> 주의할 구조적 패턴</h4>
+        <ul class="trait-list">
+          <li><b style="color:var(--rose)">卯酉 충(월지↔일지)</b> — 계획과 실행 사이의 반복적 갭. 정밀하게 세운 계획이 실행 단계에서 흔들리는 패턴.</li>
+          <li><b style="color:var(--rose)">丁火는 외부 불꽃에 의존</b> — 혼자 타는 불보다 누군가의 인정·지지를 받을 때 폭발적. 자기확신 훈련이 필수.</li>
+          <li><b style="color:var(--rose)">丙子 대운(20대 중반~35세)</b> — 劫財 압박과 자-오 충. 이 구간은 버티기와 방향 탐색이 핵심이었던 구조.</li>
+          <li><b style="color:var(--rose)">연애: 구조적으로 낮음</b> — 자미 夫妻宮의 자미성은 파트너에게 기대치를 높임. '평범한 연애'로는 충족되지 않는 기준치.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2026 TIPS -->
+  <section>
+    <div class="sec-header">
+      <span class="sec-num">05</span>
+      <span class="sec-title">2026 개운 — 나만을 위한 전략</span>
+      <div class="sec-line"></div>
+    </div>
+    <div class="tip-grid">
+      <div class="tip-item">
+        <div class="tip-icon">🪐</div>
+        <div class="tip-label">목성 회귀 활용</div>
+        <div class="tip-text">36년 만의 목성 게자리 회귀. 2026년 하반기~2027년 초가 핵심 창문. 이직·승진·신규 프로젝트 제안을 이 기간에 집중.</div>
+      </div>
+      <div class="tip-item">
+        <div class="tip-icon">🌱</div>
+        <div class="tip-label">乙亥 대운 방향 설정</div>
+        <div class="tip-text">새 대운의 원년. 2026년에 심은 씨앗이 2034-40 황금기에 열매 맺음. 지금 배우는 기술·인맥·포지셔닝이 10년 후를 결정.</div>
+      </div>
+      <div class="tip-item">
+        <div class="tip-icon">💰</div>
+        <div class="tip-label">금전 전략</div>
+        <div class="tip-text">乙亥에서 亥는 재물 활성화 구간. 2026-27년은 대출 상환 속도 유지하되, 일부를 전세→매수 준비 현금으로 확보. 2028 매수 타이밍 정조준.</div>
+      </div>
+      <div class="tip-item">
+        <div class="tip-icon">🔴</div>
+        <div class="tip-label">개운 컬러 & 방위</div>
+        <div class="tip-text">丁火 강화 컬러: 붉은 계열(산호·토마토). 방위: 남쪽 창가 작업공간. 새벽 햇빛(火 에너지)을 직접 맞는 루틴 권장.</div>
+      </div>
+      <div class="tip-item">
+        <div class="tip-icon">🫀</div>
+        <div class="tip-label">건강 주의 포인트</div>
+        <div class="tip-text">亥 = 수(水) 과잉 기운 → 위장·신장 라인 주의. 위궤양 병력상 올해도 NSAIDs 철저 회피. 과로 전 先 회복 원칙.</div>
+      </div>
+      <div class="tip-item">
+        <div class="tip-icon">💬</div>
+        <div class="tip-label">연애·관계</div>
+        <div class="tip-text">자미성 夫妻宮 구조상, 사회적 확장기(목성 회귀)에 만나는 파트너가 수준이 높음. 2026-27 네트워크 확장이 곧 연애 개운.</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="disclaimer">
+    본 분석은 사주(庚午·己卯·丁酉·乙巳), 서양 점성술(0°양자리 ☀ / 게자리 ↑ 추정), 자미두수(命宮 巳·金四局·紫微 夫妻宮)를 기반으로 합니다.<br>
+    자미두수 일주는 음력 환산 기준이며, 점성술 상승궁은 계산 추정치입니다. 정밀 분석을 위해 전문 명리사 상담을 권장합니다.
+  </div>
+</div>
+
+<script>
+// Stars background
+(function() {
+  const canvas = document.getElementById('stars');
+  const ctx = canvas.getContext('2d');
+  let stars = [];
+
+  function resize() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+
+  function init() {
+    resize();
+    stars = [];
+    for (let i = 0; i < 180; i++) {
+      stars.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: Math.random() * 1.2 + 0.2,
+        a: Math.random(),
+        speed: Math.random() * 0.003 + 0.001
+      });
+    }
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    stars.forEach(s => {
+      s.a += s.speed;
+      const alpha = (Math.sin(s.a) + 1) / 2 * 0.6 + 0.1;
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(200,185,150,${alpha})`;
+      ctx.fill();
+    });
+    requestAnimationFrame(draw);
+  }
+
+  init();
+  draw();
+  window.addEventListener('resize', init);
+})();
+
+// Chart defaults
+Chart.defaults.color = '#8899bb';
+Chart.defaults.font.family = "'Noto Sans KR', sans-serif";
+Chart.defaults.font.size = 11;
+
+// Decade Bar Chart
+const decadeCtx = document.getElementById('decadeChart').getContext('2d');
+new Chart(decadeCtx, {
+  type: 'bar',
+  data: {
+    labels: ['20대\n(2010-19)', '30대\n(2020-29)', '40대\n(2030-39)', '50대\n(2040-49)', '60대\n(2050-59)'],
+    datasets: [
+      {
+        label: '금전',
+        data: [52, 68, 75, 85, 80],
+        backgroundColor: 'rgba(200,169,110,0.55)',
+        borderColor: 'rgba(200,169,110,0.9)',
+        borderWidth: 1.5,
+        borderRadius: 4,
+      },
+      {
+        label: '커리어',
+        data: [60, 75, 88, 75, 60],
+        backgroundColor: 'rgba(110,207,200,0.4)',
+        borderColor: 'rgba(110,207,200,0.8)',
+        borderWidth: 1.5,
+        borderRadius: 4,
+      },
+      {
+        label: '연애',
+        data: [72, 62, 58, 55, 52],
+        backgroundColor: 'rgba(224,112,112,0.38)',
+        borderColor: 'rgba(224,112,112,0.7)',
+        borderWidth: 1.5,
+        borderRadius: 4,
+      }
+    ]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: true,
+    interaction: { mode: 'index', intersect: false },
+    plugins: {
+      legend: {
+        position: 'top',
+        labels: { padding: 18, boxWidth: 12, color: '#aab8cc' }
+      },
+      tooltip: {
+        backgroundColor: 'rgba(13,18,33,0.95)',
+        borderColor: 'rgba(200,169,110,0.3)',
+        borderWidth: 1,
+        padding: 12,
+      }
+    },
+    scales: {
+      y: {
+        min: 30,
+        max: 100,
+        grid: { color: 'rgba(255,255,255,0.04)' },
+        ticks: { stepSize: 10 },
+        title: { display: true, text: '종합 운세 점수', color: '#6677aa' }
+      },
+      x: {
+        grid: { display: false },
+        ticks: { color: '#7788aa' }
+      }
+    }
+  }
+});
+
+// Seasonal Matrix Chart
+const seasonCtx = document.getElementById('seasonChart').getContext('2d');
+new Chart(seasonCtx, {
+  type: 'line',
+  data: {
+    labels: ['봄 Q1 (20대)', '여름 Q2 (30-40초)', '가을 Q3 (44-57세)', '겨울 Q4 (58-70세)'],
+    datasets: [
+      {
+        label: '기회 지수',
+        data: [35, 68, 85, 60],
+        borderColor: 'rgba(200,169,110,0.9)',
+        backgroundColor: 'rgba(200,169,110,0.10)',
+        borderWidth: 2.5,
+        pointBackgroundColor: 'rgba(200,169,110,1)',
+        pointRadius: 6,
+        pointHoverRadius: 9,
+        tension: 0.4,
+        fill: true,
+      },
+      {
+        label: '위기 지수',
+        data: [-25, -15, -20, -30],
+        borderColor: 'rgba(224,112,112,0.7)',
+        backgroundColor: 'rgba(224,112,112,0.07)',
+        borderWidth: 2,
+        pointBackgroundColor: 'rgba(224,112,112,1)',
+        pointRadius: 5,
+        pointHoverRadius: 8,
+        tension: 0.4,
+        fill: true,
+        borderDash: [5, 4],
+      }
+    ]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: true,
+    interaction: { mode: 'index', intersect: false },
+    plugins: {
+      legend: {
+        position: 'top',
+        labels: { padding: 18, boxWidth: 12, color: '#aab8cc' }
+      },
+      tooltip: {
+        backgroundColor: 'rgba(13,18,33,0.95)',
+        borderColor: 'rgba(200,169,110,0.3)',
+        borderWidth: 1,
+        padding: 12,
+        callbacks: {
+          label: function(ctx) {
+            return ' ' + ctx.dataset.label + ': ' + ctx.parsed.y;
+          }
+        }
+      }
+    },
+    scales: {
+      y: {
+        min: -50,
+        max: 100,
+        grid: {
+          color: function(ctx) {
+            return ctx.tick.value === 0 ? 'rgba(200,169,110,0.25)' : 'rgba(255,255,255,0.04)';
+          }
+        },
+        ticks: { stepSize: 25 },
+        title: { display: true, text: '위기 ← 0 → 기회', color: '#6677aa' }
+      },
+      x: {
+        grid: { display: false },
+        ticks: { color: '#7788aa', maxRotation: 0 }
+      }
+    }
+  }
+});
+</script>
+</body>
+</html>
